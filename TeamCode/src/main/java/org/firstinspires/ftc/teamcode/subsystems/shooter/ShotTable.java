@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.subsystems.outtake;
+package org.firstinspires.ftc.teamcode.subsystems.shooter;
 
 
 public final class ShotTable {
