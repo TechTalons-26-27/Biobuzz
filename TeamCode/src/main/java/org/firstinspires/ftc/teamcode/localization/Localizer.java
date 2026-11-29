@@ -60,6 +60,10 @@ public class Localizer {
         }
     }
 
+    public void stop() {
+        if (limelight != null) limelight.stop();
+    }
+
     public Pose getPose() {
         return kalmanFilter.getPose();
     }

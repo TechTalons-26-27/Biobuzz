@@ -94,6 +94,18 @@ public class Robot {
         outtake.idle();
     }
 
+    /** Stop every subsystem: drivetrain, intake, flywheel and vision. Call from auto/teleop stop. */
+    public void stop() {
+        drive.stop();
+        intake.stop();
+        outtake.stop();
+        localizer.stop();
+    }
+
+    public void setAlliance(Alliance alliance) {
+        this.alliance = alliance;
+    }
+
     public boolean isOuttakeAtSpeed() {
         return outtake.isAtSpeed();
     }

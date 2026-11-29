@@ -56,4 +56,10 @@ public abstract class BaseTeleOp extends OpMode {
 
         robot.telemetry(telemetry);
     }
+
+
+    @Override
+    public void stop() {
+        if (robot != null) robot.stop();
+    }
 }
