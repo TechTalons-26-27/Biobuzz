@@ -50,14 +50,12 @@ public class Localizer {
             Pose visionPose = limelight.getNewFieldPose();
             if (visionPose != null) {
                 kalmanFilter.update(visionPose, 4.0, odomPose.heading());
+
+                Pose fused = kalmanFilter.getPose();
+                follower.setPose(fused);
+                lastOdomPose = fused;
             }
         }
-
-        // Write the fused pose back to the shared follower and re-baseline odometry
-        // so the next predict step doesn't see the correction as robot motion.
-        Pose fused = kalmanFilter.getPose();
-        follower.setPose(fused);
-        lastOdomPose = fused;
     }
 
     public Pose getPose() {

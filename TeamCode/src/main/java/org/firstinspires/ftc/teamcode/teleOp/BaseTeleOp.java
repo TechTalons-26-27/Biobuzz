@@ -10,10 +10,6 @@ import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.PoseStorage;
 
 
-/**
- * Main teleop. Not an opmode itself: BlueTeleOp and RedTeleOp pick the alliance.
- * The turret tracks only the closest cell of that alliance.
- */
 public abstract class BaseTeleOp extends OpMode {
 
     protected final Alliance alliance;
@@ -26,7 +22,6 @@ public abstract class BaseTeleOp extends OpMode {
 
     @Override
     public void init() {
-        // Starts where auto left off (see PoseStorage).
         Pose startPose = PoseStorage.currentPose;
 
         robot = new Robot();
@@ -44,13 +39,12 @@ public abstract class BaseTeleOp extends OpMode {
     @Override
     public void loop() {
 
-        robot.localize();
-
         forward = -gamepad1.left_stick_y;
         lateral = -gamepad1.left_stick_x;
         rotate = -gamepad1.right_stick_x;
 
-        robot.drive(forward, lateral, rotate);
+        robot.drive(forward, lateral, rotate);   // follower.update() reads the Pinpoint
+        robot.localize();                         // right after, so a vision write loses almost no motion
 
         robot.turret(alliance);
 
