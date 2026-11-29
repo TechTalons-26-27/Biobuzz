@@ -64,7 +64,7 @@ public class Robot {
     public void shoot(boolean held) {
         if (held) {
             outtake.aimAt(distanceToGoal());
-            if (outtake.isAtSpeed()) {
+            if (outtake.isReadyToFeed()) {
                 intake.feed();
             } else {
                 intake.hold();

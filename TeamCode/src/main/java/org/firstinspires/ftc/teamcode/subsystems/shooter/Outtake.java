@@ -24,8 +24,12 @@ public class Outtake {
     // TODO: TUNE
     private static final double RPM_TOLERANCE = 50;
 
+    // TODO: TUNE
+    private static final double FEED_DROP_TOLERANCE = 200;
+
     private final DcMotorEx motor;
     private double targetRPM = 0;
+    private boolean ready = false;
 
     public Outtake(HardwareMap hardwareMap) {
         motor = hardwareMap.get(DcMotorEx.class, HardwareNames.OUTTAKE);
@@ -47,10 +51,12 @@ public class Outtake {
     }
 
     public void idle() {
+        ready = false;
         setTargetRPM(IDLE_RPM);
     }
 
     public void stop() {
+        ready = false;
         setTargetRPM(0);
     }
 
@@ -66,9 +72,25 @@ public class Outtake {
         return targetRPM > 0 && Math.abs(getRPM() - targetRPM) < RPM_TOLERANCE;
     }
 
+
+    public boolean isReadyToFeed() {
+        if (targetRPM <= 0) {
+            ready = false;
+            return false;
+        }
+        double error = targetRPM - getRPM();
+        if (!ready && Math.abs(error) < RPM_TOLERANCE) {
+            ready = true;
+        } else if (ready && error > FEED_DROP_TOLERANCE) {
+            ready = false;
+        }
+        return ready;
+    }
+
     public void telemetry(Telemetry telemetry) {
         telemetry.addData("Flywheel target RPM", "%.0f", targetRPM);
         telemetry.addData("Flywheel RPM", "%.0f", getRPM());
         telemetry.addData("Flywheel at speed", isAtSpeed());
+        telemetry.addData("Flywheel ready to feed", ready);
     }
 }
