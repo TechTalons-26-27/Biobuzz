@@ -182,6 +182,10 @@ public class auto2new extends LinearOpMode {
             telemetry.addData("Alliance", isRed ? "RED" : "BLUE");
             telemetry.addData("Goal tag visible", goalTagVisible());
             robot.telemetry(telemetry);
+            if (follower.currentPath() != null) {
+                telemetry.addData("Path distance remaining", follower.distanceToEndpoint());
+                telemetry.addData("Path number", follower.pathIndex());
+            }
             telemetry.update();
         }
 

@@ -121,6 +121,10 @@ public class auto4new extends LinearOpMode {
             Scheduler.execute();
 
             robot.telemetry(telemetry);
+            if (follower.currentPath() != null) {
+                telemetry.addData("Path distance remaining", follower.distanceToEndpoint());
+                telemetry.addData("Path number", follower.pathIndex());
+            }
             telemetry.update();
         }
 
