@@ -12,7 +12,6 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.drive.Drive;
 import org.firstinspires.ftc.teamcode.subsystems.intake.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.Outtake;
-import org.firstinspires.ftc.teamcode.subsystems.shooter.Shooter;
 import org.firstinspires.ftc.teamcode.subsystems.turret.Turret;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.Cell;
@@ -23,7 +22,6 @@ public class Robot {
     Drive drive;
     Intake intake;
     Outtake outtake;
-    Shooter shooter;
 //    Limelight limelight;
     Localizer localizer;
     Turret turret;
@@ -43,7 +41,6 @@ public class Robot {
 
         intake = new Intake(hardwareMap);
         outtake = new Outtake(hardwareMap);
-        shooter = new Shooter(outtake, intake);
     }
 
 
@@ -58,11 +55,47 @@ public class Robot {
     }
 
 
-    public void score(boolean shootHeld, boolean intakeHeld) {
-        boolean shooting = shooter.update(shootHeld, distanceToGoal());
-        if (!shooting) {
-            intake.update(intakeHeld);
+    /**
+     * Hold to shoot. The flywheel targets the shot-table RPM for the current distance, and
+     * balls are fed only while it is at speed, so feeding pauses on its own while it recovers.
+     * While held this uses the intake, so don't also call collect() in the same loop.
+     * When released, only the flywheel is touched (it drops back to idle).
+     */
+    public void shoot(boolean held) {
+        if (held) {
+            outtake.aimAt(distanceToGoal());
+            if (outtake.isAtSpeed()) {
+                intake.feed();
+            } else {
+                intake.hold();
+            }
+        } else {
+            outtake.idle();
         }
+    }
+
+    /** Hold to collect balls from the field. Only touches the intake. */
+    public void collect(boolean held) {
+        if (held) {
+            intake.collect();
+        } else {
+            intake.stop();
+        }
+    }
+
+    /** Pre-spin to the shot RPM without feeding (e.g. while driving to the shooting spot in auto). */
+    public void spinUp() {
+        outtake.aimAt(distanceToGoal());
+    }
+
+    /** Stop feeding and drop the flywheel back to idle. */
+    public void stopShooting() {
+        intake.stop();
+        outtake.idle();
+    }
+
+    public boolean isOuttakeAtSpeed() {
+        return outtake.isAtSpeed();
     }
 
 
@@ -85,7 +118,8 @@ public class Robot {
 
     public void telemetry(Telemetry telemetry) {
         drive.telemetry(telemetry);
-        shooter.telemetry(telemetry);
+        telemetry.addData("Distance to goal (in)", "%.1f", distanceToGoal());
+        outtake.telemetry(telemetry);
         intake.telemetry(telemetry);
     }
 

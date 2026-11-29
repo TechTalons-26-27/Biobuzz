@@ -7,7 +7,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.util.HardwareNames;
 
 public class Intake {
-    // Collecting balls (driver button).
+    // Collecting balls.
     private static final double INTAKE_POWER = 0.5;
     private static final double INTAKE_STAGE_POWER = 0.5;
 
@@ -29,23 +29,22 @@ public class Intake {
         stage.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
 
-    public void update(boolean intakeButton) {
-        if (intakeButton) {
-            intake.setPower(INTAKE_POWER);
-            stage.setPower(INTAKE_STAGE_POWER);
-        } else {
-            stop();
-        }
+    /** Pulls balls in from the field. */
+    public void collect() {
+        intake.setPower(INTAKE_POWER);
+        stage.setPower(INTAKE_STAGE_POWER);
     }
 
-    public void feed(boolean ready) {
-        if (ready) {
-            intake.setPower(FEED_INTAKE_POWER);
-            stage.setPower(FEED_STAGE_POWER);
-        } else {
-            intake.setPower(0);
-            stage.setPower(HOLD_STAGE_POWER);
-        }
+    /** Pushes balls into the flywheel. */
+    public void feed() {
+        intake.setPower(FEED_INTAKE_POWER);
+        stage.setPower(FEED_STAGE_POWER);
+    }
+
+    /** Keeps balls staged without feeding them (e.g. while the flywheel spins up). */
+    public void hold() {
+        intake.setPower(0);
+        stage.setPower(HOLD_STAGE_POWER);
     }
 
     /** Runs intake and stage backwards to clear a jam. */
