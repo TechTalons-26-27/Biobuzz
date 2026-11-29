@@ -21,17 +21,25 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.intake.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.Outtake;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.Shooter;
+import org.firstinspires.ftc.teamcode.util.Alliance;
+import org.firstinspires.ftc.teamcode.util.Cell;
 import org.firstinspires.ftc.teamcode.util.PoseStorage;
 
 @Autonomous(name = "auto4new", group = "Autonomous")
 public class auto4new extends LinearOpMode {
 
     // ---- Tuning ----
-    // TODO: real distances (in) to the goal. NEAR = path1 end (y ~30), FAR = path4/path6 end (y ~115).
-    // Or use Cell.closest(...) like Robot.distanceToGoal().
-    private static final double SHOT_DISTANCE_NEAR = 100;
-    private static final double SHOT_DISTANCE_FAR = 40;
     private static final double SHOOT_SECONDS = 4.0;
+
+
+    // Alliance whose goal cell these auto coordinates shoot at (these autos are not flipped per alliance).
+    private static final Alliance ALLIANCE = Alliance.RED;
+
+    /** Distance (in) from a pose to the closest goal cell of ALLIANCE, same as Robot.distanceToGoal(). */
+    private static double distanceFrom(Pose pose) {
+        Pose goal = Cell.closest(ALLIANCE, pose).pose;
+        return Math.hypot(goal.x() - pose.x(), goal.y() - pose.y());
+    }
 
     private Follower follower;
     private Intake intake;
@@ -90,19 +98,19 @@ public class auto4new extends LinearOpMode {
 
     public Command autoRoutine() {
         return sequential(
-                driveAndSpinUp(path1(), SHOT_DISTANCE_NEAR),
-                shoot(SHOT_DISTANCE_NEAR),
+                driveAndSpinUp(path1(), distanceFrom(path1)),
+                shoot(distanceFrom(path1)),
 
                 follow(follower, path2()),
                 driveAndIntake(path3()),
 
-                driveAndSpinUp(path4(), SHOT_DISTANCE_FAR),
-                shoot(SHOT_DISTANCE_FAR),
+                driveAndSpinUp(path4(), distanceFrom(point4)),
+                shoot(distanceFrom(point4)),
 
                 driveAndIntake(path5()),
 
-                driveAndSpinUp(path6(), SHOT_DISTANCE_FAR),
-                shoot(SHOT_DISTANCE_FAR),
+                driveAndSpinUp(path6(), distanceFrom(point4)),
+                shoot(distanceFrom(point4)),
 
                 follow(follower, path7())
         );

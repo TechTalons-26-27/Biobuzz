@@ -21,15 +21,25 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.intake.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.Outtake;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.Shooter;
+import org.firstinspires.ftc.teamcode.util.Alliance;
+import org.firstinspires.ftc.teamcode.util.Cell;
 import org.firstinspires.ftc.teamcode.util.PoseStorage;
 
 @Autonomous(name = "auto1new", group = "Autonomous")
 public class auto1new extends LinearOpMode {
 
-    // TODO: set to the real distance (in) from the shooting spot to the goal, or use Cell.closest(...)
-    private static final double SHOT_DISTANCE = 60;
     // Max time to keep feeding before moving on (flywheel gating is handled inside Shooter).
     private static final double SHOOT_SECONDS = 4.0;
+
+
+    // Alliance whose goal cell these auto coordinates shoot at (these autos are not flipped per alliance).
+    private static final Alliance ALLIANCE = Alliance.RED;
+
+    /** Distance (in) from a pose to the closest goal cell of ALLIANCE, same as Robot.distanceToGoal(). */
+    private static double distanceFrom(Pose pose) {
+        Pose goal = Cell.closest(ALLIANCE, pose).pose;
+        return Math.hypot(goal.x() - pose.x(), goal.y() - pose.y());
+    }
 
     private Follower follower;
     private Intake intake;
@@ -73,12 +83,12 @@ public class auto1new extends LinearOpMode {
         outtake = new Outtake(hardwareMap);
         shooter = new Shooter(outtake, intake);
 
-        spinUp = instant(() -> shooter.spinUp(SHOT_DISTANCE));
+        spinUp = instant(() -> shooter.spinUp(distanceFrom(shootPose)));
 
         final ElapsedTime shootTimer = new ElapsedTime();
         shoot = Command.build()
                 .setStart(shootTimer::reset)
-                .setExecute(() -> shooter.update(true, SHOT_DISTANCE))
+                .setExecute(() -> shooter.update(true, distanceFrom(shootPose)))
                 .setDone(() -> shootTimer.seconds() >= SHOOT_SECONDS)
                 .setEnd(interrupted -> shooter.stopShooting())
                 .requiring(shooter);

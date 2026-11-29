@@ -25,6 +25,8 @@ import org.firstinspires.ftc.teamcode.subsystems.intake.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.Outtake;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.Shooter;
 import org.firstinspires.ftc.teamcode.util.HardwareNames;
+import org.firstinspires.ftc.teamcode.util.Alliance;
+import org.firstinspires.ftc.teamcode.util.Cell;
 import org.firstinspires.ftc.teamcode.util.PoseStorage;
 
 import java.util.List;
@@ -33,12 +35,16 @@ import java.util.List;
 public class auto2new extends LinearOpMode {
 
     // ---- Tuning ----
-    // TODO: real distances (in) from each shooting spot to the goal, or use Cell.closest(...)
-    private static final double SHOT_DISTANCE_1 = 60;
-    private static final double SHOT_DISTANCE_2 = 60;
     private static final double SHOOT_SECONDS = 4.0;
     // Don't wait for the tag forever; start anyway after this long.
     private static final double TAG_TIMEOUT_SECONDS = 3.0;
+
+
+    /** Distance (in) from a pose to the closest goal cell of the selected alliance, same as Robot.distanceToGoal(). */
+    private double distanceFrom(Pose pose) {
+        Pose goal = Cell.closest(isRed ? Alliance.RED : Alliance.BLUE, pose).pose;
+        return Math.hypot(goal.x() - pose.x(), goal.y() - pose.y());
+    }
 
     private Follower follower;
     private Intake intake;
@@ -119,19 +125,19 @@ public class auto2new extends LinearOpMode {
                 // Pre-spin the flywheel while driving to the first shooting spot.
                 parallel(
                         follow(follower, path1()),
-                        instant(() -> shooter.spinUp(SHOT_DISTANCE_1))
+                        instant(() -> shooter.spinUp(distanceFrom(path1)))
                 ),
-                shoot(SHOT_DISTANCE_1),
+                shoot(distanceFrom(path1)),
                 follow(follower, path2()),
                 // Intake runs while driving over the balls, then stops.
                 instant(() -> intake.update(true)),
                 follow(follower, path3()),
                 parallel(
                         follow(follower, path4()),
-                        instant(() -> shooter.spinUp(SHOT_DISTANCE_2))
+                        instant(() -> shooter.spinUp(distanceFrom(point4)))
                 ),
                 instant(intake::stop),
-                shoot(SHOT_DISTANCE_2),
+                shoot(distanceFrom(point4)),
                 follow(follower, path5())
         );
     }

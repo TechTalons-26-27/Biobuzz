@@ -1,43 +1,50 @@
 package org.firstinspires.ftc.teamcode.auto;
 
 import static com.pedropathing.api.Paths.*;
-
-import com.pedropathing.api.PoseFactory;
-import com.pedropathing.follower.Follower;
-import com.pedropathing.math.Pose;
-import com.pedropathing.paths.Path;
-import com.pedropathing.ivy.Command;
-import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.commands.Commands.*;
+import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+
+import com.pedropathing.api.PoseFactory;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.Scheduler;
+import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.hardware.CRServo;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.subsystems.intake.Intake;
+import org.firstinspires.ftc.teamcode.subsystems.shooter.Outtake;
+import org.firstinspires.ftc.teamcode.subsystems.shooter.Shooter;
+import org.firstinspires.ftc.teamcode.util.Alliance;
+import org.firstinspires.ftc.teamcode.util.Cell;
+import org.firstinspires.ftc.teamcode.util.PoseStorage;
 
 @Autonomous(name = "auto3new", group = "Autonomous")
 public class auto3new extends LinearOpMode {
 
+    // ---- Tuning ----
+    private static final double SHOOT_SECONDS = 4.0;
+
+
+    // Alliance whose goal cell these auto coordinates shoot at (these autos are not flipped per alliance).
+    private static final Alliance ALLIANCE = Alliance.RED;
+
+    /** Distance (in) from a pose to the closest goal cell of ALLIANCE, same as Robot.distanceToGoal(). */
+    private static double distanceFrom(Pose pose) {
+        Pose goal = Cell.closest(ALLIANCE, pose).pose;
+        return Math.hypot(goal.x() - pose.x(), goal.y() - pose.y());
+    }
+
     private Follower follower;
-
-
-    private DcMotor stages;
-    private DcMotor outtake;
-    private DcMotor intake;
-    private Servo finger;
-
-
-    private double open;
-
-    private double block;
-
-    private double intakePower;
+    private Intake intake;
+    private Outtake outtake;
+    private Shooter shooter;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -74,57 +81,59 @@ public class auto3new extends LinearOpMode {
     private final Pose point11Control2 = poseFactory.of(8.4502, 39.8401, 0);
     private final Pose point11Control3 = poseFactory.of(8.3695, 73.2235, 0);
 
-    private Command runintake;
-    private Command runouttake;
+    /** Feeds balls (only while the flywheel is at speed) for SHOOT_SECONDS, then stops. */
+    private Command shoot(double distance) {
+        final ElapsedTime timer = new ElapsedTime();
+        return Command.build()
+                .setStart(timer::reset)
+                .setExecute(() -> shooter.update(true, distance))
+                .setDone(() -> timer.seconds() >= SHOOT_SECONDS)
+                .setEnd(interrupted -> shooter.stopShooting())
+                .requiring(shooter);
+    }
 
-    private Command rampupouttake;
-
-    public Command autoRoutine() {
-        return sequential(
-                parallel(
-                        follow(follower, path1()),
-                        rampupouttake
-                ),
-                runouttake,
-                follow(follower, path2()),
-                parallel(
-                        runintake,
-                        follow(follower, path3())
-                ),
-                parallel(
-                        runintake,
-                        follow(follower, path4())
-                ),
-                parallel(
-                        rampupouttake,
-                        follow(follower, path5())
-                ),
-                runouttake,
-                follow(follower, path6()),
-                parallel(
-                        follow(follower, path7()),
-                        runintake
-                ),
-                runintake,
-                parallel(
-                        follow(follower, path8()),
-                        rampupouttake
-                ),
-                runouttake,
-                parallel(
-                        follow(follower, path9()),
-                        runintake
-                ),
-                parallel(
-                        follow(follower, path10()),
-                        rampupouttake
-                ),
-                runouttake,
-                follow(follower, path11())
+    /** Drive a path while the flywheel spins up to the shot RPM for that distance. */
+    private Command driveAndSpinUp(Path path, double distance) {
+        return parallel(
+                follow(follower, path),
+                instant(() -> shooter.spinUp(distance))
         );
     }
 
+    /** Drive a path with the intake running, then stop the intake. */
+    private Command driveAndIntake(Path... paths) {
+        Command[] steps = new Command[paths.length + 2];
+        steps[0] = instant(() -> intake.update(true));
+        for (int i = 0; i < paths.length; i++) steps[i + 1] = follow(follower, paths[i]);
+        steps[steps.length - 1] = instant(intake::stop);
+        return sequential(steps);
+    }
 
+    public Command autoRoutine() {
+        return sequential(
+                driveAndSpinUp(path1(), distanceFrom(path1)),
+                shoot(distanceFrom(path1)),
+
+                follow(follower, path2()),
+                driveAndIntake(path3(), path4()),
+
+                driveAndSpinUp(path5(), distanceFrom(point5)),
+                shoot(distanceFrom(point5)),
+
+                follow(follower, path6()),
+                driveAndIntake(path7()),
+
+                driveAndSpinUp(path8(), distanceFrom(point5)),
+                shoot(distanceFrom(point5)),
+
+                driveAndIntake(path9()),
+
+                driveAndSpinUp(path10(), distanceFrom(path1)),
+                shoot(distanceFrom(path1)),
+
+                follow(follower, path11())
+        );
+    }
 
     @Override
     public void runOpMode() {
@@ -133,51 +142,9 @@ public class auto3new extends LinearOpMode {
         follower.setPose(start);
         follower.update();
 
-        outtake = hardwareMap.get(DcMotor.class, "outtake");
-        intake = hardwareMap.get(DcMotor.class, "intake");
-        stages = hardwareMap.get(DcMotor.class, "stages");
-        finger = hardwareMap.get(Servo.class, "finger");
-        stages.setDirection(DcMotor.Direction.FORWARD);
-
-        runintake = Command.build()
-                .setExecute(() -> {intake.setPower(intakePower); stages.setPower(intakePower);})
-                .setDone(() -> intake.getCurrentPosition() >1000)
-                .setEnd(endCondition -> {intake.setPower(0); stages.setPower(0);})
-                .requiring(intake);
-
-        runouttake = Command.build()
-                .setStart(() -> {
-                    outtake.setTargetPosition(1000);
-                    outtake.setMode(
-                            DcMotor.RunMode.RUN_TO_POSITION
-                    );
-                    intake.setPower(0.7);
-                    stages.setPower(0.7);
-                    outtake.setPower(0.7);
-                    finger.setPosition(open);
-                })
-                .setDone(() ->
-                        Math.abs(
-                                outtake.getTargetPosition()
-                                        - outtake.getCurrentPosition()
-                        ) < 15
-                )
-                .setEnd(endCondition ->{
-                            outtake.setPower(0);
-                            intake.setPower(0);
-                            stages.setPower(0);
-                            finger.setPosition(block);
-                        }
-                )
-                .requiring(outtake);
-
-
-        rampupouttake = Command.build()
-                .setExecute(() ->{ intake.setPower(-intakePower); outtake.setPower(-0.7); stages.setPower(-intakePower); finger.setPosition(block);})
-                .setDone(() -> outtake.getCurrentPosition() >1000)
-                .setEnd(endCondition ->{ intake.setPower(0); outtake.setPower(0); stages.setPower(0); finger.setPosition(50);})
-                .requiring(outtake);
-
+        intake = new Intake(hardwareMap);
+        outtake = new Outtake(hardwareMap);
+        shooter = new Shooter(outtake, intake);
 
         waitForStart();
         schedule(autoRoutine());
@@ -189,14 +156,13 @@ public class auto3new extends LinearOpMode {
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());
             telemetry.addData("heading", follower.pose().heading());
-
-            if (follower.currentPath() != null) {
-                telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
-                telemetry.addData("Path number", follower.pathIndex());
-            }
-
+            shooter.telemetry(telemetry);
             telemetry.update();
         }
+
+        PoseStorage.currentPose = follower.pose();
+        outtake.stop();
+        intake.stop();
     }
 
     public Path path1() {
