@@ -33,6 +33,8 @@ public class Localizer {
     }
 
     public void run() {
+        if (limelight == null) return;
+
         double dt = timer.seconds();
         timer.reset();
 
