@@ -2,8 +2,9 @@ package org.firstinspires.ftc.teamcode.auto;
 
 import static com.pedropathing.api.Paths.*;
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.instant;
-import static com.pedropathing.ivy.groups.Groups.parallel;
+import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -20,14 +21,9 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.subsystems.intake.Intake;
-import org.firstinspires.ftc.teamcode.subsystems.shooter.Outtake;
-import org.firstinspires.ftc.teamcode.subsystems.shooter.Shooter;
+import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.util.HardwareNames;
 import org.firstinspires.ftc.teamcode.util.Alliance;
-import org.firstinspires.ftc.teamcode.util.Cell;
-import org.firstinspires.ftc.teamcode.util.PoseStorage;
 
 import java.util.List;
 
@@ -40,16 +36,12 @@ public class auto2new extends LinearOpMode {
     private static final double TAG_TIMEOUT_SECONDS = 3.0;
 
 
-    /** Distance (in) from a pose to the closest goal cell of the selected alliance, same as Robot.distanceToGoal(). */
-    private double distanceFrom(Pose pose) {
-        Pose goal = Cell.closest(isRed ? Alliance.RED : Alliance.BLUE, pose).pose;
-        return Math.hypot(goal.x() - pose.x(), goal.y() - pose.y());
+    private Alliance alliance() {
+        return isRed ? Alliance.RED : Alliance.BLUE;
     }
 
+    private Robot robot;
     private Follower follower;
-    private Intake intake;
-    private Outtake outtake;
-    private Shooter shooter;
     private Limelight3A limelight;
 
     // ---- Alliance selection (during init: gamepad1 X = blue, gamepad1 B = red) ----
@@ -92,7 +84,7 @@ public class auto2new extends LinearOpMode {
     }
 
     private void buildPoses() {
-        start = pose(59.3028, 132.8351, 90);
+        start = pose(59.3028, 132.8351, -90);
         path1Start = pose(59.3028, 132.8351, -90);
         path1 = pose(59.1798, 109.7708, -90);
         point2 = pose(47.1011, 130.264, 88.4289);
@@ -109,35 +101,35 @@ public class auto2new extends LinearOpMode {
     }
 
     /** Feeds balls (only while the flywheel is at speed) for SHOOT_SECONDS, then stops. */
-    private Command shoot(double distance) {
+    private Command shoot() {
         final ElapsedTime timer = new ElapsedTime();
         return Command.build()
                 .setStart(timer::reset)
-                .setExecute(() -> shooter.update(true, distance))
+                .setExecute(() -> robot.shoot(true))
                 .setDone(() -> timer.seconds() >= SHOOT_SECONDS)
-                .setEnd(interrupted -> shooter.stopShooting())
-                .requiring(shooter);
+                .setEnd(interrupted -> robot.stopShooting())
+                .requiring(robot);
     }
 
     public Command autoRoutine() {
         return sequential(
                 waitForTag,
                 // Pre-spin the flywheel while driving to the first shooting spot.
-                parallel(
+                deadline(
                         follow(follower, path1()),
-                        instant(() -> shooter.spinUp(distanceFrom(path1)))
+                        infinite(robot::spinUp)
                 ),
-                shoot(distanceFrom(path1)),
+                shoot(),
                 follow(follower, path2()),
                 // Intake runs while driving over the balls, then stops.
-                instant(() -> intake.update(true)),
+                instant(() -> robot.collect(true)),
                 follow(follower, path3()),
-                parallel(
+                deadline(
                         follow(follower, path4()),
-                        instant(() -> shooter.spinUp(distanceFrom(point4)))
+                        infinite(robot::spinUp)
                 ),
-                instant(intake::stop),
-                shoot(distanceFrom(point4)),
+                instant(() -> robot.collect(false)),
+                shoot(),
                 follow(follower, path5())
         );
     }
@@ -145,11 +137,10 @@ public class auto2new extends LinearOpMode {
     @Override
     public void runOpMode() {
         Scheduler.reset();
-        follower = Constants.create(hardwareMap);
-
-        intake = new Intake(hardwareMap);
-        outtake = new Outtake(hardwareMap);
-        shooter = new Shooter(outtake, intake);
+        buildPoses();
+        robot = new Robot();
+        robot.initSubsystems(hardwareMap, start, alliance());
+        follower = robot.getFollower();
 
         limelight = hardwareMap.get(Limelight3A.class, HardwareNames.LIMELIGHT);
         limelight.pipelineSwitch(isRed ? RED_PIPELINE : BLUE_PIPELINE);
@@ -161,8 +152,6 @@ public class auto2new extends LinearOpMode {
                 .setDone(() -> goalTagVisible() || tagTimer.seconds() >= TAG_TIMEOUT_SECONDS);
 
         // ---- Init loop: pick alliance, keep start pose in sync ----
-        buildPoses();
-        follower.setPose(start);
         follower.update();
         while (!isStarted() && !isStopRequested()) {
             boolean wasRed = isRed;
@@ -170,6 +159,7 @@ public class auto2new extends LinearOpMode {
             if (gamepad1.x) isRed = false;
             if (isRed != wasRed) {
                 limelight.pipelineSwitch(isRed ? RED_PIPELINE : BLUE_PIPELINE);
+                robot.setAlliance(alliance());
                 buildPoses();
                 follower.setPose(start);
                 follower.update();
@@ -186,20 +176,17 @@ public class auto2new extends LinearOpMode {
 
         while (opModeIsActive()) {
             follower.update();
+            robot.turret(alliance());
             Scheduler.execute();
 
             telemetry.addData("Alliance", isRed ? "RED" : "BLUE");
             telemetry.addData("Goal tag visible", goalTagVisible());
-            telemetry.addData("x", follower.pose().x());
-            telemetry.addData("y", follower.pose().y());
-            telemetry.addData("heading", follower.pose().heading());
-            shooter.telemetry(telemetry);
+            robot.telemetry(telemetry);
             telemetry.update();
         }
 
-        PoseStorage.currentPose = follower.pose();
-        outtake.stop();
-        intake.stop();
+        robot.savePose();
+        robot.stop();
         limelight.stop();
     }
 

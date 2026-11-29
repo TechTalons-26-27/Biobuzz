@@ -2,8 +2,9 @@ package org.firstinspires.ftc.teamcode.auto;
 
 import static com.pedropathing.api.Paths.*;
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.instant;
-import static com.pedropathing.ivy.groups.Groups.parallel;
+import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -17,13 +18,8 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.subsystems.intake.Intake;
-import org.firstinspires.ftc.teamcode.subsystems.shooter.Outtake;
-import org.firstinspires.ftc.teamcode.subsystems.shooter.Shooter;
+import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.util.Alliance;
-import org.firstinspires.ftc.teamcode.util.Cell;
-import org.firstinspires.ftc.teamcode.util.PoseStorage;
 
 @Autonomous(name = "auto3new", group = "Autonomous")
 public class auto3new extends LinearOpMode {
@@ -35,16 +31,8 @@ public class auto3new extends LinearOpMode {
     // Alliance whose goal cell these auto coordinates shoot at (these autos are not flipped per alliance).
     private static final Alliance ALLIANCE = Alliance.RED;
 
-    /** Distance (in) from a pose to the closest goal cell of ALLIANCE, same as Robot.distanceToGoal(). */
-    private static double distanceFrom(Pose pose) {
-        Pose goal = Cell.closest(ALLIANCE, pose).pose;
-        return Math.hypot(goal.x() - pose.x(), goal.y() - pose.y());
-    }
-
+    private Robot robot;
     private Follower follower;
-    private Intake intake;
-    private Outtake outtake;
-    private Shooter shooter;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -82,54 +70,54 @@ public class auto3new extends LinearOpMode {
     private final Pose point11Control3 = poseFactory.of(8.3695, 73.2235, 0);
 
     /** Feeds balls (only while the flywheel is at speed) for SHOOT_SECONDS, then stops. */
-    private Command shoot(double distance) {
+    private Command shoot() {
         final ElapsedTime timer = new ElapsedTime();
         return Command.build()
                 .setStart(timer::reset)
-                .setExecute(() -> shooter.update(true, distance))
+                .setExecute(() -> robot.shoot(true))
                 .setDone(() -> timer.seconds() >= SHOOT_SECONDS)
-                .setEnd(interrupted -> shooter.stopShooting())
-                .requiring(shooter);
+                .setEnd(interrupted -> robot.stopShooting())
+                .requiring(robot);
     }
 
-    /** Drive a path while the flywheel spins up to the shot RPM for that distance. */
-    private Command driveAndSpinUp(Path path, double distance) {
-        return parallel(
+    /** Drive a path while the flywheel tracks the shot RPM for the current distance; ends with the path. */
+    private Command driveAndSpinUp(Path path) {
+        return deadline(
                 follow(follower, path),
-                instant(() -> shooter.spinUp(distance))
+                infinite(robot::spinUp)
         );
     }
 
     /** Drive a path with the intake running, then stop the intake. */
     private Command driveAndIntake(Path... paths) {
         Command[] steps = new Command[paths.length + 2];
-        steps[0] = instant(() -> intake.update(true));
+        steps[0] = instant(() -> robot.collect(true));
         for (int i = 0; i < paths.length; i++) steps[i + 1] = follow(follower, paths[i]);
-        steps[steps.length - 1] = instant(intake::stop);
+        steps[steps.length - 1] = instant(() -> robot.collect(false));
         return sequential(steps);
     }
 
     public Command autoRoutine() {
         return sequential(
-                driveAndSpinUp(path1(), distanceFrom(path1)),
-                shoot(distanceFrom(path1)),
+                driveAndSpinUp(path1()),
+                shoot(),
 
                 follow(follower, path2()),
                 driveAndIntake(path3(), path4()),
 
-                driveAndSpinUp(path5(), distanceFrom(point5)),
-                shoot(distanceFrom(point5)),
+                driveAndSpinUp(path5()),
+                shoot(),
 
                 follow(follower, path6()),
                 driveAndIntake(path7()),
 
-                driveAndSpinUp(path8(), distanceFrom(point5)),
-                shoot(distanceFrom(point5)),
+                driveAndSpinUp(path8()),
+                shoot(),
 
                 driveAndIntake(path9()),
 
-                driveAndSpinUp(path10(), distanceFrom(path1)),
-                shoot(distanceFrom(path1)),
+                driveAndSpinUp(path10()),
+                shoot(),
 
                 follow(follower, path11())
         );
@@ -138,31 +126,25 @@ public class auto3new extends LinearOpMode {
     @Override
     public void runOpMode() {
         Scheduler.reset();
-        follower = Constants.create(hardwareMap);
-        follower.setPose(start);
+        robot = new Robot();
+        robot.initSubsystems(hardwareMap, start, ALLIANCE);
+        follower = robot.getFollower();
         follower.update();
-
-        intake = new Intake(hardwareMap);
-        outtake = new Outtake(hardwareMap);
-        shooter = new Shooter(outtake, intake);
 
         waitForStart();
         schedule(autoRoutine());
 
         while (opModeIsActive()) {
             follower.update();
+            robot.turret(ALLIANCE);
             Scheduler.execute();
 
-            telemetry.addData("x", follower.pose().x());
-            telemetry.addData("y", follower.pose().y());
-            telemetry.addData("heading", follower.pose().heading());
-            shooter.telemetry(telemetry);
+            robot.telemetry(telemetry);
             telemetry.update();
         }
 
-        PoseStorage.currentPose = follower.pose();
-        outtake.stop();
-        intake.stop();
+        robot.savePose();
+        robot.stop();
     }
 
     public Path path1() {

@@ -2,8 +2,8 @@ package org.firstinspires.ftc.teamcode.auto;
 
 import static com.pedropathing.api.Paths.*;
 import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.commands.Commands.instant;
-import static com.pedropathing.ivy.groups.Groups.parallel;
+import static com.pedropathing.ivy.commands.Commands.infinite;
+import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -17,34 +17,21 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.subsystems.intake.Intake;
-import org.firstinspires.ftc.teamcode.subsystems.shooter.Outtake;
-import org.firstinspires.ftc.teamcode.subsystems.shooter.Shooter;
+import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.util.Alliance;
-import org.firstinspires.ftc.teamcode.util.Cell;
-import org.firstinspires.ftc.teamcode.util.PoseStorage;
 
 @Autonomous(name = "auto1new", group = "Autonomous")
 public class auto1new extends LinearOpMode {
 
-    // Max time to keep feeding before moving on (flywheel gating is handled inside Shooter).
+    // Max time to keep feeding before moving on (flywheel gating is handled inside Robot.shoot()).
     private static final double SHOOT_SECONDS = 4.0;
 
 
     // Alliance whose goal cell these auto coordinates shoot at (these autos are not flipped per alliance).
     private static final Alliance ALLIANCE = Alliance.RED;
 
-    /** Distance (in) from a pose to the closest goal cell of ALLIANCE, same as Robot.distanceToGoal(). */
-    private static double distanceFrom(Pose pose) {
-        Pose goal = Cell.closest(ALLIANCE, pose).pose;
-        return Math.hypot(goal.x() - pose.x(), goal.y() - pose.y());
-    }
-
+    private Robot robot;
     private Follower follower;
-    private Intake intake;
-    private Outtake outtake;
-    private Shooter shooter;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -60,9 +47,9 @@ public class auto1new extends LinearOpMode {
 
     public Command autoRoutine() {
         return sequential(
-                // Drive to the shooting spot while the flywheel spins up (spinUp finishes instantly,
-                // the flywheel keeps its target RPM until something changes it).
-                parallel(
+                // Drive to the shooting spot while the flywheel tracks the shot RPM for the
+                // current distance; spinUp runs until the path (the deadline) finishes.
+                deadline(
                         follow(follower, path1()),
                         spinUp
                 ),
@@ -74,43 +61,37 @@ public class auto1new extends LinearOpMode {
     @Override
     public void runOpMode() {
         Scheduler.reset();
-        follower = Constants.create(hardwareMap);
-        follower.setPose(start);
+        // Same subsystems as teleop: correct motor directions, hardware names and velocity PIDF.
+        robot = new Robot();
+        robot.initSubsystems(hardwareMap, start, ALLIANCE);
+        follower = robot.getFollower();
         follower.update();
 
-        // Same subsystems as teleop: correct motor directions, hardware names and velocity PIDF.
-        intake = new Intake(hardwareMap);
-        outtake = new Outtake(hardwareMap);
-        shooter = new Shooter(outtake, intake);
-
-        spinUp = instant(() -> shooter.spinUp(distanceFrom(shootPose)));
+        spinUp = infinite(robot::spinUp);
 
         final ElapsedTime shootTimer = new ElapsedTime();
         shoot = Command.build()
                 .setStart(shootTimer::reset)
-                .setExecute(() -> shooter.update(true, distanceFrom(shootPose)))
+                .setExecute(() -> robot.shoot(true))
                 .setDone(() -> shootTimer.seconds() >= SHOOT_SECONDS)
-                .setEnd(interrupted -> shooter.stopShooting())
-                .requiring(shooter);
+                .setEnd(interrupted -> robot.stopShooting())
+                .requiring(robot);
 
         waitForStart();
         schedule(autoRoutine());
 
         while (opModeIsActive()) {
             follower.update();
+            robot.turret(ALLIANCE);
             Scheduler.execute();
 
-            telemetry.addData("x", follower.pose().x());
-            telemetry.addData("y", follower.pose().y());
-            telemetry.addData("heading", follower.pose().heading());
-            shooter.telemetry(telemetry);
+            robot.telemetry(telemetry);
             telemetry.update();
         }
 
         // Hand the final pose to teleop.
-        PoseStorage.currentPose = follower.pose();
-        outtake.stop();
-        intake.stop();
+        robot.savePose();
+        robot.stop();
     }
 
     public Path path1() {
