@@ -21,7 +21,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 
-@Autonomous(name = "auto4new", group = "Autonomous")
+@Autonomous(name = "auto4", group = "Autonomous")
 public class auto4new extends LinearOpMode {
 
     // ---- Tuning ----

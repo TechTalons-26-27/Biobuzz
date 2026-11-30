@@ -20,7 +20,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 
-@Autonomous(name = "auto1new", group = "Autonomous")
+@Autonomous(name = "auto1", group = "Autonomous")
 public class auto1new extends LinearOpMode {
 
     // Max time to keep feeding before moving on (flywheel gating is handled inside Robot.shoot()).

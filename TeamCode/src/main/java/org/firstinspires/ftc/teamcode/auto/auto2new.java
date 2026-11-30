@@ -27,7 +27,7 @@ import org.firstinspires.ftc.teamcode.util.Alliance;
 
 import java.util.List;
 
-@Autonomous(name = "auto2new", group = "Autonomous")
+@Autonomous(name = "auto2", group = "Autonomous")
 public class auto2new extends LinearOpMode {
 
     // ---- Tuning ----
