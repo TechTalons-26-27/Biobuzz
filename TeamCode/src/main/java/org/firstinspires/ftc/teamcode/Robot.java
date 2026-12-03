@@ -22,7 +22,7 @@ public class Robot {
     Drive drive;
     Intake intake;
     Outtake outtake;
-//    Limelight limelight;
+    //    Limelight limelight;
     Localizer localizer;
     Turret turret;
     Follower follower;
@@ -34,7 +34,7 @@ public class Robot {
         follower = Constants.create(hardwareMap);
         follower.setPose(startPose);
 
-        localizer = new Localizer(hardwareMap, follower, startPose);
+        localizer = new Localizer(hardwareMap, follower, startPose, alliance);
         drive = new Drive(follower, alliance.offsetHeading);
         turret = new Turret(hardwareMap);
 //        limelight = new Limelight(hardwareMap, 0);

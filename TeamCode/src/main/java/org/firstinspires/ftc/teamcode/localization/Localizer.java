@@ -6,6 +6,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.subsystems.vision.Limelight;
+import org.firstinspires.ftc.teamcode.util.Alliance;
+import org.firstinspires.ftc.teamcode.util.Cell;
 
 public class Localizer {
     private static final boolean ENABLE_VISION = false;
@@ -15,12 +17,18 @@ public class Localizer {
     private final KalmanFilter kalmanFilter;
     private Pose lastOdomPose;
     private final Limelight limelight;
+    private final Alliance alliance;
+    private Cell currentCell;
 
-    public Localizer(HardwareMap hardwareMap, Follower follower, Pose startPose) {
+    public Localizer(HardwareMap hardwareMap, Follower follower, Pose startPose, Alliance alliance) {
         this.follower = follower;
+        this.alliance = alliance;
         lastOdomPose = startPose;
 
-        limelight = ENABLE_VISION ? new Limelight(hardwareMap, 1) : null;
+        // Only our own alliance's cells/tags are used (we can't shoot at the other alliance's goals),
+        // so start on the pipeline of our nearest cell.
+        currentCell = Cell.closest(alliance, startPose);
+        limelight = ENABLE_VISION ? new Limelight(hardwareMap, currentCell.pipeline) : null;
 
         timer = new ElapsedTime();
 
@@ -47,6 +55,13 @@ public class Localizer {
         );
         lastOdomPose = odomPose;
 
+        // Switch Limelight pipeline to match our nearest own-alliance cell.
+        Cell nearest = Cell.closest(alliance, odomPose);
+        if (nearest != currentCell) {
+            currentCell = nearest;
+            limelight.switchPipeline(currentCell.pipeline);
+        }
+
         //TODO: TUNE LIMELIGHT VARIANCE
         if (limelight != null) {
             Pose visionPose = limelight.getNewFieldPose();
@@ -62,6 +77,10 @@ public class Localizer {
 
     public void stop() {
         if (limelight != null) limelight.stop();
+    }
+
+    public Cell getCurrentCell() {
+        return currentCell;
     }
 
     public Pose getPose() {
