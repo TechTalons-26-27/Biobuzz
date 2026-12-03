@@ -26,7 +26,16 @@ public class Localizer {
         // Only our own alliance's cells/tags are used (we can't shoot at the other alliance's goals),
         // so start on the pipeline of our nearest cell.
         currentCell = Cell.closest(alliance, startPose);
-        limelight = enableVision ? new Limelight(hardwareMap, currentCell.pipeline) : null;
+        // If the Limelight isn't in the robot configuration, run without vision instead of crashing init.
+        Limelight ll = null;
+        if (enableVision) {
+            try {
+                ll = new Limelight(hardwareMap, currentCell.pipeline);
+            } catch (RuntimeException e) {
+                ll = null;
+            }
+        }
+        limelight = ll;
 
         timer = new ElapsedTime();
 

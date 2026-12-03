@@ -12,6 +12,8 @@ import org.firstinspires.ftc.teamcode.util.PoseStorage;
 
 public abstract class BaseTeleOp extends OpMode {
 
+    private static final boolean ENABLE_VISION = false;
+
     protected final Alliance alliance;
     protected Robot robot;
     protected double forward, lateral, rotate;
@@ -25,7 +27,10 @@ public abstract class BaseTeleOp extends OpMode {
         Pose startPose = PoseStorage.currentPose;
 
         robot = new Robot();
-        robot.initSubsystems(hardwareMap, startPose, alliance, true);   // vision ON in TeleOp only
+        // Vision fusion is OFF until Limelight.getNewFieldPose() converts Limelight field coordinates
+        // (meters, origin at field center) into Pedro coordinates (inches, origin at field corner).
+        // Enabling it before that transform exists corrupts the pose. Flip to true once it is done.
+        robot.initSubsystems(hardwareMap, startPose, alliance, ENABLE_VISION);
     }
 
 
