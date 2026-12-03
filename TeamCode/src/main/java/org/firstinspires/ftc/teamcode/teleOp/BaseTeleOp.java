@@ -25,7 +25,7 @@ public abstract class BaseTeleOp extends OpMode {
         Pose startPose = PoseStorage.currentPose;
 
         robot = new Robot();
-        robot.initSubsystems(hardwareMap, startPose, alliance);
+        robot.initSubsystems(hardwareMap, startPose, alliance, true);   // vision ON in TeleOp only
     }
 
 

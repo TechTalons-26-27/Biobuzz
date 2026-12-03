@@ -10,8 +10,6 @@ import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.Cell;
 
 public class Localizer {
-    private static final boolean ENABLE_VISION = false;
-
     private final Follower follower;
     private final ElapsedTime timer;
     private final KalmanFilter kalmanFilter;
@@ -20,7 +18,7 @@ public class Localizer {
     private final Alliance alliance;
     private Cell currentCell;
 
-    public Localizer(HardwareMap hardwareMap, Follower follower, Pose startPose, Alliance alliance) {
+    public Localizer(HardwareMap hardwareMap, Follower follower, Pose startPose, Alliance alliance, boolean enableVision) {
         this.follower = follower;
         this.alliance = alliance;
         lastOdomPose = startPose;
@@ -28,7 +26,7 @@ public class Localizer {
         // Only our own alliance's cells/tags are used (we can't shoot at the other alliance's goals),
         // so start on the pipeline of our nearest cell.
         currentCell = Cell.closest(alliance, startPose);
-        limelight = ENABLE_VISION ? new Limelight(hardwareMap, currentCell.pipeline) : null;
+        limelight = enableVision ? new Limelight(hardwareMap, currentCell.pipeline) : null;
 
         timer = new ElapsedTime();
 

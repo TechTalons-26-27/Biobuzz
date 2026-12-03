@@ -41,7 +41,7 @@ public class Intake {
     public void collect() {
         intake.setPower(INTAKE_POWER);
         stage1.setPower(INTAKE_STAGE1_POWER);
-        stage2.setPower(-INTAKE_STAGE2_POWER);
+        stage2.setPower(INTAKE_STAGE2_POWER);
 
     }
 

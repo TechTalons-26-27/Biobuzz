@@ -29,12 +29,17 @@ public class Robot {
     Alliance alliance;
 
 
+    /** Vision OFF (what the autos use). */
     public void initSubsystems(HardwareMap hardwareMap, Pose startPose, Alliance alliance) {
+        initSubsystems(hardwareMap, startPose, alliance, false);
+    }
+
+    public void initSubsystems(HardwareMap hardwareMap, Pose startPose, Alliance alliance, boolean enableVision) {
         this.alliance = alliance;
         follower = Constants.create(hardwareMap);
         follower.setPose(startPose);
 
-        localizer = new Localizer(hardwareMap, follower, startPose, alliance);
+        localizer = new Localizer(hardwareMap, follower, startPose, alliance, enableVision);
         drive = new Drive(follower, alliance.offsetHeading);
         turret = new Turret(hardwareMap);
 //        limelight = new Limelight(hardwareMap, 0);
