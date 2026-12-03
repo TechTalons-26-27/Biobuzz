@@ -13,7 +13,8 @@ public class OuttakeTuner extends OpMode {
     // ---------------- Hardware ----------------
     private DcMotorEx outtake;
     private DcMotorEx intake;
-    private DcMotorEx stage;
+    private DcMotorEx stage1;
+    private DcMotorEx stage2;
 
     // ---------------- Constants ----------------
     private static final double TICKS_PER_REV = 28.0;
@@ -35,14 +36,17 @@ public class OuttakeTuner extends OpMode {
     public void init() {
         outtake = hardwareMap.get(DcMotorEx.class, HardwareNames.OUTTAKE);
         intake = hardwareMap.get(DcMotorEx.class, HardwareNames.INTAKE);
-        stage = hardwareMap.get(DcMotorEx.class, HardwareNames.STAGE);
+        stage1 = hardwareMap.get(DcMotorEx.class, HardwareNames.STAGE1);
+        stage2 = hardwareMap.get(DcMotorEx.class, HardwareNames.STAGE2);
 
         outtake.setDirection(DcMotorEx.Direction.REVERSE);
         outtake.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
         outtake.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
 
         intake.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
-        stage.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
+        stage1.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
+        stage2.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
+
 
         applyPIDF();
         setVelocityRPM(idleRPM);
@@ -84,7 +88,8 @@ public class OuttakeTuner extends OpMode {
         }
 
         intake.setPower(intakePower);
-        stage.setPower(stagePower);
+        stage1.setPower(stagePower);
+        stage2.setPower(stagePower);
 
         // ---------------- Telemetry ----------------
         double currentRPM = outtake.getVelocity() * 60.0 / TICKS_PER_REV;
