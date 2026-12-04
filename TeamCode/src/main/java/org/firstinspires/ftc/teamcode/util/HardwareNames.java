@@ -20,7 +20,7 @@ public final class HardwareNames {
     // Scoring
     public static final String INTAKE = "intake";
     public static final String STAGE1 = "stage1";
-    public static final String STAGE2 = "stage2";
+    //public static final String STAGE2 = "stage2";
     public static final String OUTTAKE = "outtake";
     public static final String TURRET = "turret";
 
