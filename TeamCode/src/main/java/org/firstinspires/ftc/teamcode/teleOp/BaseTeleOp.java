@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.teleOp;
 
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 
 import org.firstinspires.ftc.teamcode.Robot;
@@ -20,6 +21,16 @@ public abstract class BaseTeleOp extends OpMode {
 
     protected BaseTeleOp(Alliance alliance) {
         this.alliance = alliance;
+    }
+
+    @TeleOp(name = "Red TeleOp", group = "TeleOp")
+    public static class Red extends BaseTeleOp {
+        public Red() { super(Alliance.RED); }
+    }
+
+    @TeleOp(name = "Blue TeleOp", group = "TeleOp")
+    public static class Blue extends BaseTeleOp {
+        public Blue() { super(Alliance.BLUE); }
     }
 
     @Override

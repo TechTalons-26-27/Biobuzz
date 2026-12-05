@@ -99,8 +99,8 @@ public class Robot {
         outtake.idle();
     }
 
-    /** Stop every subsystem: drivetrain, intake, flywheel and vision. Call from auto/teleop stop. */
     public void stop() {
+        savePose();
         drive.stop();
         intake.stop();
         outtake.stop();
