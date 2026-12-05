@@ -45,11 +45,11 @@ public class TurretTest extends OpMode {
         }
 
         if (gamepad2.left_bumper) {
-            turretServo.setPosition(1);
+            turretServo.setPosition(0.4);
         }
 
         if (gamepad2.right_bumper) {
-            turretServo.setPosition(0);
+            turretServo.setPosition(0.6);
         }
     }
 }

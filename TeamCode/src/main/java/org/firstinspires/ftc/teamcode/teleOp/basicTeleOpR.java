@@ -89,7 +89,7 @@ public class basicTeleOpR extends LinearOpMode {
 
  */
             /*
-
+R
             if (gamepad2.left_trigger_pressed) {
                 servoPosition += 0.05;
             }
