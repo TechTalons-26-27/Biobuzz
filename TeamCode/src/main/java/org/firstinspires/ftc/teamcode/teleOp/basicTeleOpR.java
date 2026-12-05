@@ -65,16 +65,18 @@ public class basicTeleOpR extends LinearOpMode {
             //turretServo.setPosition(servoPosition);
             turretPower = 0.5;
 
-            if (gamepad1.a) {
-                turretPower += 1;
-            }
-
-            if (gamepad1.b) {
-                turretPower -= 1;
-            }
+//            if (gamepad1.a) {
+//                turretPower = 1;
+//            }
+//
+//            if (gamepad1.b) {
+//                turretPower = 0;
+//            }
 
             if (outtake != null && gamepad1.right_trigger > 0.05) {
                 outtake.setPower(turretPower);
+            } else {
+                outtake.setPower(0);
             }
 /*
             if (gamepad1.left_bumper) {
@@ -93,19 +95,21 @@ public class basicTeleOpR extends LinearOpMode {
             }
 
              */
+
+            if (gamepad1.left_trigger_pressed) {
+                intake.setPower(1);
+                stage1.setPower(0.5);
+            } else {
+                intake.setPower(0);
+                stage1.setPower(0);
+            }
+
+            //telemetry.addData("turretServo Location:", servoPosition);
+            telemetry.addData("intake power:", intake.getPower());
+            telemetry.addData("stage1 power:", stage1.getPower());
+            telemetry.update();
         }
 
-        if (gamepad1.left_trigger_pressed) {
-            intake.setPower(1);
-            stage1.setPower(0.5);
-        } else {
-            intake.setPower(0);
-            stage1.setPower(0);
-        }
-
-        //telemetry.addData("turretServo Location:", servoPosition);
-        telemetry.addData("intake power:", intake.getPower());
-        telemetry.addData("stage1 power:", stage1.getPower());
     }
     public void robotSetup() {
         // Initialize motors for driving
