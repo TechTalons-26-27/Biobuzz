@@ -37,7 +37,7 @@ public class OuttakeTuner extends OpMode {
         outtake = hardwareMap.get(DcMotorEx.class, HardwareNames.OUTTAKE);
         intake = hardwareMap.get(DcMotorEx.class, HardwareNames.INTAKE);
         stage1 = hardwareMap.get(DcMotorEx.class, HardwareNames.STAGE1);
-        stage2 = hardwareMap.get(DcMotorEx.class, HardwareNames.STAGE2);
+        //stage2 = hardwareMap.get(DcMotorEx.class, HardwareNames.STAGE2);
 
         outtake.setDirection(DcMotorEx.Direction.REVERSE);
         outtake.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);

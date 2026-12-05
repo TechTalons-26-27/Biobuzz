@@ -24,6 +24,8 @@ public final class HardwareNames {
     public static final String OUTTAKE = "outtake";
     public static final String TURRET = "turret";
 
+    public static final String FLOWER = "flower";
+
     // Vision
     public static final String LIMELIGHT = "limelight";
 }

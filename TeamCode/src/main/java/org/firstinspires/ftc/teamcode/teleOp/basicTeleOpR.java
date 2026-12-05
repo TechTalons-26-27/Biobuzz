@@ -18,7 +18,7 @@ import org.firstinspires.ftc.teamcode.util.HardwareNames;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 
 
-@TeleOp(name = "Basic TeleOp (Robot-centric)", group = "test drive")
+@TeleOp(name = "Basic TeleOp (Robot-centric) v1", group = "test drive")
 public class basicTeleOpR extends LinearOpMode {
     // All DcMotors
     private DcMotor FrontLeft;
@@ -40,10 +40,16 @@ public class basicTeleOpR extends LinearOpMode {
 
     private double turretPower;
 
+    private Servo flower;
+
+    //private double servoPosition = 0;
+
 
     public void runOpMode() {
         // Initialize robot motors
         robotSetup();
+
+        flower.setPosition(0.15);
 
 
         waitForStart();
@@ -56,27 +62,37 @@ public class basicTeleOpR extends LinearOpMode {
         while (opModeIsActive()) {
             mecanumDrive();
 
+            //turretServo.setPosition(servoPosition);
             turretPower = 0.5;
 
-            if (gamepad2.a) {
+            if (gamepad1.a) {
                 turretPower += 1;
             }
 
-            if (gamepad2.b) {
+            if (gamepad1.b) {
                 turretPower -= 1;
             }
 
-            if (outtake != null && gamepad2.right_trigger > 0.05) {
+            if (outtake != null && gamepad1.right_trigger > 0.05) {
                 outtake.setPower(turretPower);
             }
-
-            if (gamepad2.left_bumper) {
+/*
+            if (gamepad1.left_bumper) {
                 turretServo.setPosition(1);
             }
 
-            if (gamepad2.right_bumper) {
+            if (gamepad1.right_bumper) {
                 turretServo.setPosition(0);
             }
+
+ */
+            /*
+
+            if (gamepad2.left_trigger_pressed) {
+                servoPosition += 0.05;
+            }
+
+             */
         }
 
         if (gamepad1.left_trigger_pressed) {
@@ -86,17 +102,22 @@ public class basicTeleOpR extends LinearOpMode {
             intake.setPower(0);
             stage1.setPower(0);
         }
+
+        //telemetry.addData("turretServo Location:", servoPosition);
+        telemetry.addData("intake power:", intake.getPower());
+        telemetry.addData("stage1 power:", stage1.getPower());
     }
     public void robotSetup() {
         // Initialize motors for driving
-        FrontLeft = hardwareMap.get(DcMotor.class, "front_left");
-        FrontRight = hardwareMap.get(DcMotor.class, "front_right");
-        BackLeft = hardwareMap.get(DcMotor.class, "back_left");
-        BackRight = hardwareMap.get(DcMotor.class, "back_right");
-        turretServo = hardwareMap.get(Servo.class, HardwareNames.TURRET);
+        FrontLeft = hardwareMap.get(DcMotor.class, "frontLeft");
+        FrontRight = hardwareMap.get(DcMotor.class, "frontRight");
+        BackLeft = hardwareMap.get(DcMotor.class, "backLeft");
+        BackRight = hardwareMap.get(DcMotor.class, "backRight");
+        turretServo = hardwareMap.get(Servo.class, "turret");
         outtake = hardwareMap.get(DcMotor.class, "outtake");
         intake = hardwareMap.get(DcMotor.class, "intake");
         stage1 = hardwareMap.get(DcMotor.class, "stage1");
+        flower = hardwareMap.get(Servo.class, HardwareNames.FLOWER);
 
 
         // Set direction for motors
