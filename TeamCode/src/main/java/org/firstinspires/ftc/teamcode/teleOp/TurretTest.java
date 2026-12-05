@@ -33,11 +33,11 @@ public class TurretTest extends OpMode {
         turretPower = 0.5;
 
         if (gamepad2.a) {
-            turretPower += 1;
+            turretPower += 0.1;
         }
 
         if (gamepad2.b) {
-            turretPower -= 1;
+            turretPower -= 0.1;
         }
 
         if (outtake != null && gamepad2.right_trigger > 0.05) {
@@ -45,11 +45,11 @@ public class TurretTest extends OpMode {
         }
 
         if (gamepad2.left_bumper) {
-            turretServo.setPosition(1);
+            turretServo.setPosition(0.4);
         }
 
         if (gamepad2.right_bumper) {
-            turretServo.setPosition(0);
+            turretServo.setPosition(0.6);
         }
     }
 }

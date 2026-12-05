@@ -42,14 +42,19 @@ public class basicTeleOpR extends LinearOpMode {
 
     private Servo flower;
 
-    //private double servoPosition = 0;
+    private double servoPosition;
+
 
 
     public void runOpMode() {
         // Initialize robot motors
         robotSetup();
 
-        flower.setPosition(0.15);
+        //flower.setPosition(0.15);
+
+        //turretServo.setPosition(0.7);
+
+
 
 
         waitForStart();
@@ -62,7 +67,6 @@ public class basicTeleOpR extends LinearOpMode {
         while (opModeIsActive()) {
             mecanumDrive();
 
-            //turretServo.setPosition(servoPosition);
             turretPower = 0.5;
 
 //            if (gamepad1.a) {
@@ -72,12 +76,15 @@ public class basicTeleOpR extends LinearOpMode {
 //            if (gamepad1.b) {
 //                turretPower = 0;
 //            }
+            /*
 
             if (outtake != null && gamepad1.right_trigger > 0.05) {
                 outtake.setPower(turretPower);
             } else {
                 outtake.setPower(0);
             }
+
+             */
 /*
             if (gamepad1.left_bumper) {
                 turretServo.setPosition(1);
@@ -96,6 +103,12 @@ public class basicTeleOpR extends LinearOpMode {
 
              */
 
+            if (gamepad1.a){
+                turretServo.setPosition(0.4);
+            }
+            if (gamepad1.b){
+                turretServo.setPosition(0.6);
+            }
             if (gamepad1.left_trigger_pressed) {
                 intake.setPower(1);
                 stage1.setPower(0.5);
@@ -103,6 +116,16 @@ public class basicTeleOpR extends LinearOpMode {
                 intake.setPower(0);
                 stage1.setPower(0);
             }
+
+            if (gamepad1.right_trigger_pressed) {
+                intake.setPower(1);
+                stage1.setPower(-0.5);
+                //outtake.setPower(turretPower);
+            } else {
+                intake.setPower(0);
+                stage1.setPower(0);
+            }
+
 
             //telemetry.addData("turretServo Location:", servoPosition);
             telemetry.addData("intake power:", intake.getPower());
@@ -118,7 +141,7 @@ public class basicTeleOpR extends LinearOpMode {
         BackLeft = hardwareMap.get(DcMotor.class, "backLeft");
         BackRight = hardwareMap.get(DcMotor.class, "backRight");
         turretServo = hardwareMap.get(Servo.class, "turret");
-        outtake = hardwareMap.get(DcMotor.class, "outtake");
+        //outtake = hardwareMap.get(DcMotor.class, "outtake");
         intake = hardwareMap.get(DcMotor.class, "intake");
         stage1 = hardwareMap.get(DcMotor.class, "stage1");
         flower = hardwareMap.get(Servo.class, HardwareNames.FLOWER);
@@ -129,7 +152,7 @@ public class basicTeleOpR extends LinearOpMode {
         FrontRight.setDirection(DcMotor.Direction.REVERSE);
         BackLeft.setDirection(DcMotor.Direction.FORWARD);
         BackRight.setDirection(DcMotor.Direction.REVERSE);
-        outtake.setDirection(DcMotor.Direction.FORWARD);
+        //outtake.setDirection(DcMotor.Direction.REVERSE);
         intake.setDirection(DcMotor.Direction.FORWARD);
         stage1.setDirection(DcMotor.Direction.FORWARD);
 
@@ -154,9 +177,9 @@ public class basicTeleOpR extends LinearOpMode {
 
     }
     public void mecanumDrive(){
-        y = -gamepad1.left_stick_y; // Forward/backward movement (Y is reversed)
-        x = gamepad1.left_stick_x * 1.1; // Left/right movement (scaled to counteract imperfect strafing)
-        rx = gamepad1.right_stick_x; // Rotation
+        y = -gamepad2.left_stick_y; // Forward/backward movement (Y is reversed)
+        x = gamepad2.left_stick_x * 1.1; // Left/right movement (scaled to counteract imperfect strafing)
+        rx = gamepad2.right_stick_x; // Rotation
         // Calculate the power for each motor
         frontLeftPower = (y + x + rx)  ;
         frontRightPower = (y - x - rx) ;
