@@ -13,7 +13,7 @@ public class TurretTest extends OpMode {
 
     private Servo turretServo;
 
-    private DcMotor turretMotor;
+    private DcMotor outtake;
 
     private double turretPower;
 
@@ -21,9 +21,9 @@ public class TurretTest extends OpMode {
         turretServo = hardwareMap.get(Servo.class, HardwareNames.TURRET);
         // The turret is a servo on the real robot; the motor is optional for old test rigs.
         try {
-            turretMotor = hardwareMap.get(DcMotor.class, "turretmotor");
+            outtake = hardwareMap.get(DcMotor.class, "outtake");
         } catch (RuntimeException e) {
-            turretMotor = null;
+            outtake = null;
         }
 
     }
@@ -40,8 +40,8 @@ public class TurretTest extends OpMode {
             turretPower -= 1;
         }
 
-        if (turretMotor != null && gamepad2.right_trigger > 0.05) {
-            turretMotor.setPower(turretPower);
+        if (outtake != null && gamepad2.right_trigger > 0.05) {
+            outtake.setPower(turretPower);
         }
 
         if (gamepad2.left_bumper) {

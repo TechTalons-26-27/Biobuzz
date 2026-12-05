@@ -13,10 +13,12 @@ import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.AngularVelocity;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
+import org.firstinspires.ftc.teamcode.util.HardwareNames;
+
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 
 
-@TeleOp(name = "hahHAHHSHHAHHAHSAHGHAH", group = "test drive")
+@TeleOp(name = "Basic TeleOp (Robot-centric)", group = "test drive")
 public class basicTeleOpR extends LinearOpMode {
     // All DcMotors
     private DcMotor FrontLeft;
@@ -27,6 +29,16 @@ public class basicTeleOpR extends LinearOpMode {
     // global variables
     double y, x, rx;
     double frontLeftPower, frontRightPower, backLeftPower, backRightPower;
+
+    private Servo turretServo;
+
+    private DcMotor outtake;
+
+    private DcMotor intake;
+
+    private DcMotor stage1;
+
+    private double turretPower;
 
 
     public void runOpMode() {
@@ -43,6 +55,36 @@ public class basicTeleOpR extends LinearOpMode {
 
         while (opModeIsActive()) {
             mecanumDrive();
+
+            turretPower = 0.5;
+
+            if (gamepad2.a) {
+                turretPower += 1;
+            }
+
+            if (gamepad2.b) {
+                turretPower -= 1;
+            }
+
+            if (outtake != null && gamepad2.right_trigger > 0.05) {
+                outtake.setPower(turretPower);
+            }
+
+            if (gamepad2.left_bumper) {
+                turretServo.setPosition(1);
+            }
+
+            if (gamepad2.right_bumper) {
+                turretServo.setPosition(0);
+            }
+        }
+
+        if (gamepad1.left_trigger_pressed) {
+            intake.setPower(1);
+            stage1.setPower(0.5);
+        } else {
+            intake.setPower(0);
+            stage1.setPower(0);
         }
     }
     public void robotSetup() {
@@ -51,6 +93,10 @@ public class basicTeleOpR extends LinearOpMode {
         FrontRight = hardwareMap.get(DcMotor.class, "front_right");
         BackLeft = hardwareMap.get(DcMotor.class, "back_left");
         BackRight = hardwareMap.get(DcMotor.class, "back_right");
+        turretServo = hardwareMap.get(Servo.class, HardwareNames.TURRET);
+        outtake = hardwareMap.get(DcMotor.class, "outtake");
+        intake = hardwareMap.get(DcMotor.class, "intake");
+        stage1 = hardwareMap.get(DcMotor.class, "stage1");
 
 
         // Set direction for motors
@@ -58,6 +104,12 @@ public class basicTeleOpR extends LinearOpMode {
         FrontRight.setDirection(DcMotor.Direction.REVERSE);
         BackLeft.setDirection(DcMotor.Direction.FORWARD);
         BackRight.setDirection(DcMotor.Direction.REVERSE);
+        outtake.setDirection(DcMotor.Direction.FORWARD);
+        intake.setDirection(DcMotor.Direction.FORWARD);
+        stage1.setDirection(DcMotor.Direction.FORWARD);
+
+        intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        stage1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
 
         // Set initial power to all motors to zero
@@ -72,8 +124,6 @@ public class basicTeleOpR extends LinearOpMode {
         FrontRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         BackLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         BackRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-
-
 
 
 
@@ -102,6 +152,8 @@ public class basicTeleOpR extends LinearOpMode {
         FrontRight.setPower(frontRightPower);
         BackLeft.setPower(backLeftPower);
         BackRight.setPower(backRightPower);
+
+
 
 
     }
