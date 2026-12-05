@@ -70,15 +70,13 @@ public class Localizer {
         }
 
         //TODO: TUNE LIMELIGHT VARIANCE
-        if (limelight != null) {
-            Pose visionPose = limelight.getNewFieldPose();
-            if (visionPose != null) {
-                kalmanFilter.update(visionPose, 4.0, odomPose.heading());
+        Pose visionPose = limelight.getNewFieldPose();
+        if (visionPose != null) {
+            kalmanFilter.update(visionPose, 4.0, odomPose.heading());
 
-                Pose fused = kalmanFilter.getPose();
-                follower.setPose(fused);
-                lastOdomPose = fused;
-            }
+            Pose fused = kalmanFilter.getPose();
+            follower.setPose(fused);
+            lastOdomPose = fused;
         }
     }
 
