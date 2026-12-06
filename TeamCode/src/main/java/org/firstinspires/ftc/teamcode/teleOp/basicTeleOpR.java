@@ -87,15 +87,15 @@ public class basicTeleOpR extends LinearOpMode {
             }
 
             if (gamepad2.aWasPressed()) {
-                flowerPosition += 0.1;
+                flower.setPosition(0.5);
             }
 
             if (gamepad2.bWasPressed()) {
-                flowerPosition -= 0.1;
+                flower.setPosition(0.9);
             }
 
-            flowerPosition = Range.clip(flowerPosition, 0.0, 1.0);
-            flower.setPosition(flowerPosition);
+
+
 
             /*
 
@@ -149,10 +149,16 @@ R
                 intake.setPower(1);
                 stage1.setPower(-0.6);
                 outtake.setPower(turretPower);
-            } else {
+            } else if (gamepad1.rightBumperWasPressed()) {
+                intake.setPower(-1);
+                stage1.setPower(0.6);
+            }
+            else {
                 intake.setPower(0);
                 stage1.setPower(0);
             }
+
+
 
 /*
             if (gamepad1.right_trigger_pressed) {
@@ -196,7 +202,7 @@ R
 
         turretServo.setPosition(servoPosition);
 
-        flowerPosition = 0.15;
+        flowerPosition = 0.9;
 
         flower.setPosition(flowerPosition);
 
