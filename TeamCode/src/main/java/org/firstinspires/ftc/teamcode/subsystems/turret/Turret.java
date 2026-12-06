@@ -18,7 +18,9 @@ public class Turret {
 
     private static final double GEAR_RATIO = TURRET_TEETH / DRIVER_TEETH;
     private static final double SERVO_RANGE = Math.toRadians(1800);
-    private static final double TURRET_LIMIT = (SERVO_RANGE / 2) / GEAR_RATIO;
+    private static final double TURRET_LIMIT = Math.toRadians(180);
+    // Hold at the stop until the target is this far past it before swinging the long way round.
+    private static final double LIMIT_HYSTERESIS = Math.toRadians(10);
 
     private final Servo servo;
     private double turretAngle = 0; // last commanded turret angle relative to robot (rad)
@@ -54,6 +56,13 @@ public class Turret {
      * pick the reachable one closest to the current angle to avoid unnecessary unwinding.
      */
     private double pickReachable(double rel) {
+        // Target angle taken the short way from where the turret is now.
+        double near = turretAngle + wrap(rel - turretAngle);
+        // Just past the stop: hold at the stop instead of swinging 360°.
+        if (Math.abs(near) > TURRET_LIMIT && Math.abs(near) <= TURRET_LIMIT + LIMIT_HYSTERESIS) {
+            return Math.copySign(TURRET_LIMIT, near);
+        }
+
         double best = rel;
         double bestDist = Double.MAX_VALUE;
         boolean found = false;
