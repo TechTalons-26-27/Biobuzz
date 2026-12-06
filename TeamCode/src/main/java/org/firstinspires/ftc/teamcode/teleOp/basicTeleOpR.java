@@ -109,9 +109,12 @@ R
             if (gamepad1.b){
                 turretServo.setPosition(0.6);
             }
-            if (gamepad1.left_trigger_pressed) {
+            if (gamepad1.left_trigger > 0.1) {
                 intake.setPower(1);
                 stage1.setPower(0.5);
+            } else if (gamepad1.right_trigger > 0.1) {
+                intake.setPower(1);
+                stage1.setPower(-0.5);
             } else {
                 intake.setPower(0);
                 stage1.setPower(0);
@@ -159,8 +162,8 @@ R
         intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         stage1.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-        intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        stage1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+/*        intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        stage1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);*/
 
 
         // Set initial power to all motors to zero
