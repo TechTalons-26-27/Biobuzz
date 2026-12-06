@@ -33,11 +33,11 @@ public class TurretTest extends OpMode {
         turretPower = 0.5;
 
         if (gamepad2.a) {
-            turretPower += 1;
+            turretPower += 0.1;
         }
 
         if (gamepad2.b) {
-            turretPower -= 1;
+            turretPower -= 0.1;
         }
 
         if (outtake != null && gamepad2.right_trigger > 0.05) {
