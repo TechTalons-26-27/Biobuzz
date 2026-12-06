@@ -158,8 +158,6 @@ R
 
     }
     public void robotSetup() {
-        servoPosition = 0.5;
-        turretServo.setPosition(servoPosition);
         // Initialize motors for driving
         FrontLeft = hardwareMap.get(DcMotor.class, "frontLeft");
         FrontRight = hardwareMap.get(DcMotor.class, "frontRight");
@@ -170,6 +168,9 @@ R
         intake = hardwareMap.get(DcMotor.class, "intake");
         stage1 = hardwareMap.get(DcMotor.class, "stage1");
         flower = hardwareMap.get(Servo.class, HardwareNames.FLOWER);
+
+        servoPosition = 0.5;
+        turretServo.setPosition(servoPosition);
 
 
         // Set direction for motors
