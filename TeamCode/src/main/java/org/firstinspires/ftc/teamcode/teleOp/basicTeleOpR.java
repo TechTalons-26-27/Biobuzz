@@ -16,6 +16,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.teamcode.util.HardwareNames;
 
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
+import com.qualcomm.robotcore.util.Range;
 
 
 @TeleOp(name = "Basic TeleOp (Robot-centric) v1", group = "test drive")
@@ -70,6 +71,7 @@ public class basicTeleOpR extends LinearOpMode {
             mecanumDrive();
 
             turretPower = 0.5;
+            turretServo.setPosition(servoPosition);
 
 //            if (gamepad1.a) {
 //                turretPower = 1;
@@ -105,12 +107,21 @@ R
 
              */
 
-            if (gamepad2.left_trigger > 0.1) {
+/*            if (gamepad2.left_trigger > 0.1) {
                 servoPosition -= SERVO_STEP * gamepad2.left_trigger;
             }
             if (gamepad2.right_trigger > 0.1) {
                 servoPosition += SERVO_STEP * gamepad2.right_trigger;
+            }*/
+
+            if (gamepad2.dpad_right) {
+                servoPosition += 0.01;
             }
+
+            if (gamepad2.dpad_left) {
+                servoPosition -= 0.01;
+            }
+
             if (gamepad1.left_trigger > 0.1) {
                 intake.setPower(1);
                 stage1.setPower(0.5);
@@ -134,7 +145,12 @@ R
 */
 
 
-            //telemetry.addData("turretServo Location:", servoPosition);
+            // Keep servoPosition safely between 0.0 and 1.0
+            servoPosition = Range.clip(servoPosition, 0.0, 1.0);
+            turretServo.setPosition(servoPosition);
+
+            telemetry.addData("Turret Target:", servoPosition);
+            telemetry.addData("Turret Actual:", turretServo.getPosition());
             telemetry.addData("intake power:", intake.getPower());
             telemetry.addData("stage1 power:", stage1.getPower());
             telemetry.update();
@@ -142,6 +158,8 @@ R
 
     }
     public void robotSetup() {
+        servoPosition = 0.5;
+        turretServo.setPosition(servoPosition);
         // Initialize motors for driving
         FrontLeft = hardwareMap.get(DcMotor.class, "frontLeft");
         FrontRight = hardwareMap.get(DcMotor.class, "frontRight");
