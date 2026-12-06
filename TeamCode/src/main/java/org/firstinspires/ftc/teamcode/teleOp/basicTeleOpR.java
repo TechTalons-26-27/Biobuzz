@@ -125,9 +125,11 @@ R
             if (gamepad1.left_trigger > 0.1) {
                 intake.setPower(1);
                 stage1.setPower(0.5);
+
             } else if (gamepad1.right_trigger > 0.1) {
                 intake.setPower(1);
-                stage1.setPower(-0.5);
+                stage1.setPower(-0.6);
+                outtake.setPower(turretPower);
             } else {
                 intake.setPower(0);
                 stage1.setPower(0);
