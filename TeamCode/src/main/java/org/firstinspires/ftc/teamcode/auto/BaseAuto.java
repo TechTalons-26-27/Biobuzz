@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.auto;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.instant;
+//import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
@@ -24,6 +25,8 @@ public abstract class BaseAuto extends LinearOpMode {
 
     // Max time to keep feeding before moving on (flywheel gating is handled inside Robot.shoot()).
     protected static final double SHOOT_SECONDS = 4.0;
+    // Time for the flower servo to finish moving before the next step starts. TODO: TUNE
+    //protected static final double FLOWER_MOVE_MS = 500;
     // Field width and length (in), used to mirror red poses to blue.
     protected static final double FIELD_SIZE = 141.5;
 
@@ -143,4 +146,14 @@ public abstract class BaseAuto extends LinearOpMode {
     protected Command stopIntake() {
         return instant(() -> robot.collect(false));
     }
+
+//    /** Put the flower down, and wait for the servo to get there. */
+//    protected Command flowerDown() {
+//        return sequential(instant(robot::flowerDown), waitMs(FLOWER_MOVE_MS));
+//    }
+//
+//    /** Put the flower up, and wait for the servo to get there. */
+//    protected Command flowerUp() {
+//        return sequential(instant(robot::flowerUp), waitMs(FLOWER_MOVE_MS));
+//    }
 }

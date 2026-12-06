@@ -12,7 +12,7 @@ import org.firstinspires.ftc.teamcode.util.Cell;
 public class Localizer {
     private final Follower follower;
     private final ElapsedTime timer;
-    private final KalmanFilter kalmanFilter;
+    private KalmanFilter kalmanFilter;
     private Pose lastOdomPose;
     private final Limelight limelight;
     private final Alliance alliance;
@@ -78,6 +78,12 @@ public class Localizer {
             follower.setPose(fused);
             lastOdomPose = fused;
         }
+    }
+
+    /** Driver failsafe: the robot is at a known spot, so throw away the old pose estimate. */
+    public void resetPose(Pose pose) {
+        lastOdomPose = pose;
+        kalmanFilter = new KalmanFilter(pose, 1.0, 1.0);
     }
 
     public void stop() {

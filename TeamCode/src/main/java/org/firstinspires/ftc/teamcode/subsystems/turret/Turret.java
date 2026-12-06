@@ -80,6 +80,13 @@ public class Turret {
         return found ? best : Math.max(-TURRET_LIMIT, Math.min(TURRET_LIMIT, rel));
     }
 
+    /** Point the turret straight forward without using the robot's pose. */
+    public void setForward() {
+        turretAngle = TURRET_ZERO_OFFSET;
+        servoPosition = ServoMath.toPosition(turretAngle * GEAR_RATIO, SERVO_RANGE, -SERVO_RANGE / 2);
+        servo.setPosition(servoPosition);
+    }
+
     public double getTurretAngle() {
         return turretAngle;
     }

@@ -70,6 +70,7 @@ public abstract class Auto4 extends BaseAuto {
                 shoot(),
 
                 drive(path2()),
+                //flowerDown(),
                 driveAndIntake(path3()),
 
                 driveAndSpinUp(path4()),

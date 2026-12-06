@@ -18,6 +18,7 @@ public abstract class BaseTeleOp extends OpMode {
     protected final Alliance alliance;
     protected Robot robot;
     protected double forward, lateral, rotate;
+//    private boolean autoAim = true; // false = turret held forward (failsafe)
 
     protected BaseTeleOp(Alliance alliance) {
         this.alliance = alliance;
@@ -60,14 +61,30 @@ public abstract class BaseTeleOp extends OpMode {
         rotate = -gamepad1.right_stick_x;
 
         robot.drive(forward, lateral, rotate);   // follower.update() reads the Pinpoint
-        robot.localize();                         // right after, so a vision write loses almost no motion
+        //robot.localize();                         // right after, so a vision write loses almost no motion
 
-        robot.turret(alliance);
+        // Failsafes: Y = robot is on the reset spot, reset localization; X = toggle turret forward / auto-aim.
+        if (gamepad1.yWasPressed()) robot.resetLocalization();
+//        if (gamepad1.xWasPressed()) autoAim = !autoAim;
 
-        boolean shooting = gamepad1.right_trigger > 0.2;
+//        if (autoAim) {
+//            robot.turret(alliance);
+//        } else {
+//            robot.turretForward();
+//        }
+//        telemetry.addData("Turret mode", autoAim ? "auto-aim" : "forward");
+
+        // Operator: right trigger = shoot, left bumper = reverse intake, left trigger = collect.
+        boolean shooting = gamepad2.right_trigger > 0.2;
         robot.shoot(shooting);
         if (!shooting) {
-            robot.collect(gamepad1.left_trigger > 0.2);
+            if (gamepad2.left_bumper) {
+                robot.reverse();
+            } else if (gamepad2.left_trigger > 0.2) {
+                robot.collect(true);
+            } else {
+                robot.holdIntake();
+            }
         }
 
         robot.telemetry(telemetry);

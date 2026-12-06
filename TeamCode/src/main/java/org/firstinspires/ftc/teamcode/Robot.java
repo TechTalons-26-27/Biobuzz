@@ -7,9 +7,10 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.localization.Localizer;
+//import org.firstinspires.ftc.teamcode.localization.Localizer;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.drive.Drive;
+//import org.firstinspires.ftc.teamcode.subsystems.flower.Flower;
 import org.firstinspires.ftc.teamcode.subsystems.intake.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.Outtake;
 import org.firstinspires.ftc.teamcode.subsystems.turret.Turret;
@@ -23,10 +24,15 @@ public class Robot {
     Intake intake;
     Outtake outtake;
     //    Limelight limelight;
-    Localizer localizer;
+    //Localizer localizer;
     Turret turret;
+    //Flower flower;
     Follower follower;
     Alliance alliance;
+
+    // TODO: real spots. Where the driver parks the robot before resetting localization.
+    private static final Pose RED_RESET_POSE  = new Pose(9, 132.5, Math.toRadians(90));
+    private static final Pose BLUE_RESET_POSE = new Pose(132.5, 132.5, Math.toRadians(90));
 
 
     /** Vision OFF (what the autos use). */
@@ -39,13 +45,14 @@ public class Robot {
         follower = Constants.create(hardwareMap);
         follower.setPose(startPose);
 
-        localizer = new Localizer(hardwareMap, follower, startPose, alliance, enableVision);
+        //localizer = new Localizer(hardwareMap, follower, startPose, alliance, enableVision);
         drive = new Drive(follower, alliance.offsetHeading);
         turret = new Turret(hardwareMap);
 //        limelight = new Limelight(hardwareMap, 0);
 
         intake = new Intake(hardwareMap);
         outtake = new Outtake(hardwareMap);
+        //flower = new Flower(hardwareMap);
     }
 
 
@@ -55,7 +62,7 @@ public class Robot {
 
 
     public void start(double curTime) {
-        localizer.start();
+        //localizer.start();
         drive.start(curTime);
     }
 
@@ -83,10 +90,31 @@ public class Robot {
     public void collect(boolean held) {
         if (held) {
             intake.collect();
-        } else {
-            intake.stop();
         }
     }
+
+    /** Run the intake backwards to clear a jam. Only touches the intake. */
+    public void reverse() {
+        intake.reverse();
+    }
+
+    /** Idle: intake off, stage1 pulls back slightly so balls don't creep into the flywheel. */
+    public void holdIntake() {
+        intake.hold();
+    }
+
+//    public void flowerUp() {
+//        flower.up();
+//    }
+//
+//    public void flowerDown() {
+//        flower.down();
+//    }
+//
+//    /** Switch the flower between up and down. */
+//    public void toggleFlower() {
+//        flower.toggle();
+//    }
 
     /** Pre-spin to the shot RPM without feeding (e.g. while driving to the shooting spot in auto). */
     public void spinUp() {
@@ -104,7 +132,7 @@ public class Robot {
         drive.stop();
         intake.stop();
         outtake.stop();
-        localizer.stop();
+        //localizer.stop();
     }
 
     public void setAlliance(Alliance alliance) {
@@ -159,7 +187,19 @@ public class Robot {
         turret.update(pose, target.pose);
     }
 
-    public void localize() {
-        localizer.run();
+    /** Failsafe: localization has failed, so point the turret straight forward (no pose used). */
+    public void turretForward() {
+        turret.setForward();
     }
+
+    /** Failsafe: the robot is parked at its alliance's reset spot, so set the pose to that spot. */
+    public void resetLocalization() {
+        Pose pose = alliance == Alliance.RED ? RED_RESET_POSE : BLUE_RESET_POSE;
+        drive.updatePose(pose);
+        //localizer.resetPose(pose);
+    }
+
+//    public void localize() {
+//        localizer.run();
+//    }
 }
