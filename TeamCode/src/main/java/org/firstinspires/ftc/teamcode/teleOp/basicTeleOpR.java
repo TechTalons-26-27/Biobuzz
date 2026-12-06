@@ -55,7 +55,7 @@ public class basicTeleOpR extends LinearOpMode {
         // Initialize robot motors
         robotSetup();
 
-        flower.setPosition(flowerPosition);
+        //flower.setPosition(0.15);
 
         //turretServo.setPosition(0.7);
 
@@ -76,6 +76,8 @@ public class basicTeleOpR extends LinearOpMode {
             //turretPower = 0.5;
             turretServo.setPosition(servoPosition);
 
+            //flower.setPosition(flowerPosition);
+
             if (gamepad1.aWasPressed()) {
                 turretPower = Math.min(1, turretPower + 0.1);
             }
@@ -91,6 +93,9 @@ public class basicTeleOpR extends LinearOpMode {
             if (gamepad2.bWasPressed()) {
                 flowerPosition -= 0.1;
             }
+
+            flowerPosition = Range.clip(flowerPosition, 0.0, 1.0);
+            flower.setPosition(flowerPosition);
 
             /*
 
@@ -170,6 +175,7 @@ R
             telemetry.addData("intake power:", intake.getPower());
             telemetry.addData("stage1 power:", stage1.getPower());
             telemetry.addData("outtake power:", outtake.getPower());
+            telemetry.addData("Flower Position:", flowerPosition);
             telemetry.update();
         }
 
@@ -191,6 +197,8 @@ R
         turretServo.setPosition(servoPosition);
 
         flowerPosition = 0.15;
+
+        flower.setPosition(flowerPosition);
 
 
         // Set direction for motors
