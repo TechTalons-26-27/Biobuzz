@@ -44,6 +44,8 @@ public class basicTeleOpR extends LinearOpMode {
 
     private double servoPosition;
 
+    private final double SERVO_STEP = 0.005;
+
 
 
     public void runOpMode() {
@@ -103,11 +105,11 @@ R
 
              */
 
-            if (gamepad1.a){
-                turretServo.setPosition(0.4);
+            if (gamepad2.left_trigger > 0.1) {
+                servoPosition -= SERVO_STEP * gamepad2.left_trigger;
             }
-            if (gamepad1.b){
-                turretServo.setPosition(0.6);
+            if (gamepad2.right_trigger > 0.1) {
+                servoPosition += SERVO_STEP * gamepad2.right_trigger;
             }
             if (gamepad1.left_trigger > 0.1) {
                 intake.setPower(1);
@@ -120,6 +122,7 @@ R
                 stage1.setPower(0);
             }
 
+/*
             if (gamepad1.right_trigger_pressed) {
                 intake.setPower(1);
                 stage1.setPower(-0.5);
@@ -128,6 +131,7 @@ R
                 intake.setPower(0);
                 stage1.setPower(0);
             }
+*/
 
 
             //telemetry.addData("turretServo Location:", servoPosition);
