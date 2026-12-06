@@ -156,6 +156,9 @@ R
         intake.setDirection(DcMotor.Direction.FORWARD);
         stage1.setDirection(DcMotor.Direction.FORWARD);
 
+        intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        stage1.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
         intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         stage1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
