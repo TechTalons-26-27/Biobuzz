@@ -19,7 +19,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.util.Range;
 
 
-@TeleOp(name = "Basic TeleOp (Robot-centric) v1", group = "test drive")
+@TeleOp(name = "Basic TeleOp (Robot-centric) v15", group = "test drive")
 public class basicTeleOpR extends LinearOpMode {
     // All DcMotors
     private DcMotor FrontLeft;
@@ -39,7 +39,7 @@ public class basicTeleOpR extends LinearOpMode {
 
     private DcMotor stage1;
 
-    private double turretPower;
+    private double turretPower = 0.5;
 
     private Servo flower;
 
@@ -47,13 +47,15 @@ public class basicTeleOpR extends LinearOpMode {
 
     private final double SERVO_STEP = 0.005;
 
+    private double flowerPosition;
+
 
 
     public void runOpMode() {
         // Initialize robot motors
         robotSetup();
 
-        //flower.setPosition(0.15);
+        flower.setPosition(flowerPosition);
 
         //turretServo.setPosition(0.7);
 
@@ -69,17 +71,27 @@ public class basicTeleOpR extends LinearOpMode {
 
         while (opModeIsActive()) {
             mecanumDrive();
+            //turretPower = 0.5;
 
-            turretPower = 0.5;
+            //turretPower = 0.5;
             turretServo.setPosition(servoPosition);
 
-//            if (gamepad1.a) {
-//                turretPower = 1;
-//            }
-//
-//            if (gamepad1.b) {
-//                turretPower = 0;
-//            }
+            if (gamepad1.aWasPressed()) {
+                turretPower = Math.min(1, turretPower + 0.1);
+            }
+
+            if (gamepad1.bWasPressed()) {
+                turretPower = Math.max(0, turretPower - 0.1);
+            }
+
+            if (gamepad2.aWasPressed()) {
+                flowerPosition += 0.1;
+            }
+
+            if (gamepad2.bWasPressed()) {
+                flowerPosition -= 0.1;
+            }
+
             /*
 
             if (outtake != null && gamepad1.right_trigger > 0.05) {
@@ -113,6 +125,8 @@ R
             if (gamepad2.right_trigger > 0.1) {
                 servoPosition += SERVO_STEP * gamepad2.right_trigger;
             }*/
+
+            outtake.setPower(turretPower);
 
             if (gamepad2.dpad_right) {
                 servoPosition += 0.01;
@@ -155,6 +169,7 @@ R
             telemetry.addData("Turret Actual:", turretServo.getPosition());
             telemetry.addData("intake power:", intake.getPower());
             telemetry.addData("stage1 power:", stage1.getPower());
+            telemetry.addData("outtake power:", outtake.getPower());
             telemetry.update();
         }
 
@@ -166,13 +181,16 @@ R
         BackLeft = hardwareMap.get(DcMotor.class, "backLeft");
         BackRight = hardwareMap.get(DcMotor.class, "backRight");
         turretServo = hardwareMap.get(Servo.class, "turret");
-        //outtake = hardwareMap.get(DcMotor.class, "outtake");
+        outtake = hardwareMap.get(DcMotor.class, "outtake");
         intake = hardwareMap.get(DcMotor.class, "intake");
         stage1 = hardwareMap.get(DcMotor.class, "stage1");
         flower = hardwareMap.get(Servo.class, HardwareNames.FLOWER);
 
         servoPosition = 0.5;
+
         turretServo.setPosition(servoPosition);
+
+        flowerPosition = 0.15;
 
 
         // Set direction for motors
@@ -180,7 +198,7 @@ R
         FrontRight.setDirection(DcMotor.Direction.REVERSE);
         BackLeft.setDirection(DcMotor.Direction.FORWARD);
         BackRight.setDirection(DcMotor.Direction.REVERSE);
-        //outtake.setDirection(DcMotor.Direction.REVERSE);
+        outtake.setDirection(DcMotor.Direction.REVERSE);
         intake.setDirection(DcMotor.Direction.FORWARD);
         stage1.setDirection(DcMotor.Direction.FORWARD);
 
