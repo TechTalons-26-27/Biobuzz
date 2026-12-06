@@ -52,7 +52,6 @@ public class Drive {
         telemetry.addData("x", follower.pose().x());
         telemetry.addData("y", follower.pose().y());
         telemetry.addData("h", follower.pose().heading());
-        telemetry.addData("error", error);
     }
 
     public void start(double curTime) {

@@ -81,26 +81,16 @@ public abstract class Auto3 extends BaseAuto {
     @Override
     protected Command routine() {
         return sequential(
-                driveAndSpinUp(path1()),
-                shoot(),
-
+                drive(path1()),
                 drive(path2()),
-                driveAndIntake(path3(), path4()),
-
-                driveAndSpinUp(path5()),
-                shoot(),
-
+                drive(path3()),
+                drive(path4()),
+                drive(path5()),
                 drive(path6()),
-                driveAndIntake(path7()),
-
-                driveAndSpinUp(path8()),
-                shoot(),
-
-                driveAndIntake(path9()),
-
-                driveAndSpinUp(path10()),
-                shoot(),
-
+                drive(path7()),
+                drive(path8()),
+                drive(path9()),
+                drive(path10()),
                 drive(path11())
         );
     }

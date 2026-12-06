@@ -1,11 +1,7 @@
 package org.firstinspires.ftc.teamcode.auto;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.commands.Commands.infinite;
-import static com.pedropathing.ivy.commands.Commands.instant;
 //import static com.pedropathing.ivy.commands.Commands.waitMs;
-import static com.pedropathing.ivy.groups.Groups.deadline;
-import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import com.pedropathing.api.PoseFactory;
@@ -16,15 +12,12 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.pedropathing.utils.Angle;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 
 public abstract class BaseAuto extends LinearOpMode {
 
-    // Max time to keep feeding before moving on (flywheel gating is handled inside Robot.shoot()).
-    protected static final double SHOOT_SECONDS = 4.0;
     // Time for the flower servo to finish moving before the next step starts. TODO: TUNE
     //protected static final double FLOWER_MOVE_MS = 500;
     // Field width and length (in), used to mirror red poses to blue.
@@ -88,7 +81,6 @@ public abstract class BaseAuto extends LinearOpMode {
 
         while (opModeIsActive()) {
             follower.update();
-            robot.turret(alliance);
             Scheduler.execute();
 
             telemetry.addData("Alliance", alliance);
@@ -106,45 +98,9 @@ public abstract class BaseAuto extends LinearOpMode {
 
     // ---------------------------------------------------------------- commands
 
-    /** Feeds balls (only while the flywheel is at speed) for SHOOT_SECONDS, then stops. */
-    protected Command shoot() {
-        final ElapsedTime timer = new ElapsedTime();
-        return Command.build()
-                .setStart(timer::reset)
-                .setExecute(() -> robot.shoot(true))
-                .setDone(() -> timer.seconds() >= SHOOT_SECONDS)
-                .setEnd(interrupted -> robot.stopShooting())
-                .requiring(robot);
-    }
-
     /** Follow a path with no mechanism changes. */
     protected Command drive(Path path) {
         return follow(follower, path);
-    }
-
-    /** Drive a path while the flywheel tracks the shot RPM for the current distance; ends with the path. */
-    protected Command driveAndSpinUp(Path path) {
-        return deadline(
-                follow(follower, path),
-                infinite(robot::spinUp)
-        );
-    }
-
-    /** Drive one or more paths with the intake running, then stop the intake. */
-    protected Command driveAndIntake(Path... paths) {
-        Command[] steps = new Command[paths.length + 2];
-        steps[0] = startIntake();
-        for (int i = 0; i < paths.length; i++) steps[i + 1] = follow(follower, paths[i]);
-        steps[steps.length - 1] = stopIntake();
-        return sequential(steps);
-    }
-
-    protected Command startIntake() {
-        return instant(() -> robot.collect(true));
-    }
-
-    protected Command stopIntake() {
-        return instant(() -> robot.collect(false));
     }
 
 //    /** Put the flower down, and wait for the servo to get there. */

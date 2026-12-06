@@ -50,9 +50,7 @@ public abstract class Auto2 extends BaseAuto {
     @Override
     protected Command routine() {
         return sequential(
-                driveAndSpinUp(path1()),
-                shoot(),
-                drive(path2()),
+                drive(path1()),
                 drive(path4())
         );
     }
@@ -61,15 +59,11 @@ public abstract class Auto2 extends BaseAuto {
         return line(start, point1).constant(point1);
     }
 
-    public Path path2() {
-        return curve(point1, point2Control1, point2Control2, point2).tangent();
-    }
-
 //    public Path path3() {
 //        return curve(point2, point3Control1, point3Control2, point3).reverseTangent();
 //    }
 
     public Path path4() {
-        return line(point3, point4).tangent();
+        return line(point1, point4).tangent();
     }
 }

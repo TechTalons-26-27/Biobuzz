@@ -66,21 +66,12 @@ public abstract class Auto4 extends BaseAuto {
     @Override
     protected Command routine() {
         return sequential(
-                driveAndSpinUp(path1()),
-                shoot(),
-
+                drive(path1()),
                 drive(path2()),
-                //flowerDown(),
-                driveAndIntake(path3()),
-
-                driveAndSpinUp(path4()),
-                shoot(),
-
-                driveAndIntake(path5()),
-
-                driveAndSpinUp(path6()),
-                shoot(),
-
+                drive(path3()),
+                drive(path4()),
+                drive(path5()),
+                drive(path6()),
                 drive(path7())
         );
     }

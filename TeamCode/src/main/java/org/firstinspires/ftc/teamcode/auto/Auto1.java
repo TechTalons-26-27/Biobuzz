@@ -48,8 +48,7 @@ public abstract class Auto1 extends BaseAuto {
     @Override
     protected Command routine() {
         return sequential(
-                driveAndSpinUp(path1()),
-                shoot(),
+                drive(path1()),
                 drive(path2())
         );
     }
